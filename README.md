@@ -1,76 +1,133 @@
-# 🎶 Desafio 03: O Mistério do Festival Ilha do Som
+# Desafio 03: O Mistério do Festival Ilha do Som
 
-Análise de dados e automação integrada para identificar a causa raiz do prejuízo operacional de cerca de **25%** nos bares e na praça de alimentação do **Festival Ilha do Som** (São Luís – MA), cruzando o histórico de vendas por faixa horária e setor com os relatos coletados do público nos dois dias de evento (**14/11 e 15/11**).
+Repositório da equipe para o desafio de análise de dados e automação do **Festival Ilha do Som** (dias **14/11/2026** e **15/11/2026**).
 
----
+## Squad e Frentes de Trabalho
 
-## 1. Squad
+- **Warleyson** — Ciência de Dados (ETL da base de vendas, auditoria de qualidade, padronização, validação de métricas e geração de `dados/vendas_tratada.csv`)
+- **Elcio, Israel, Liedson e Rafael** — Ciência de Dados (análise exploratória de negócio, processamento de relatos/feedback, cruzamento `vendas × feedback`, mapas de calor e consolidação de insights)
+- **Davi** — Automação IA (fluxo de coleta/classificação de relatos e integração com a planilha do squad)
 
-| Integrante | Trilha | Responsabilidade Principal |
-| :--- | :--- | :--- |
-| **Warleyson** | Ciência de Dados | Cópia e compartilhamento da planilha do squad, contrato de dados, limpeza/padronização de vendas (`vendas_tratada.csv`), conferência com `LEIA-ME` e integração final |
-| **Elcio** | Ciência de Dados | Relatos de teste (10–20 exemplos), extração de `faixa_horaria`, filtro de problemas nos 4 pontos de venda e geração de `relatos.csv` |
-| **Israel** | Ciência de Dados | Cruzamento de vendas e relatos por local e faixa horária, cálculo de variação percentual em relação à faixa anterior e definição do ponto crítico |
-| **Liedson** | Ciência de Dados | Mapas de calor (`mapa_vendas.png` e `mapa_relatos.png`) e análises/gráficos bônus |
-| **Rafael** | Ciência de Dados | Estrutura do repositório no GitHub, `README.md`, organização das pastas (`dados/`, `analise/`, `imagens/`) e verificação de acesso público |
-| **Davi** | Automação IA | Coleta e classificação dos relatos do site via Make + IA na aba `Relatos` e disparo do e-mail para o Diretor do Festival a partir da aba `Resumo` (`A1:E2`) |
+## Links Oficiais do Projeto
 
----
+- **Repositório GitHub:** [https://github.com/warleyroma/desafio03-festival-ilha-do-som](https://github.com/warleyroma/desafio03-festival-ilha-do-som)
+- **Planilha Oficial de Vendas (`vendas-festival-show-da-ilha`):** [https://docs.google.com/spreadsheets/d/1qCKG0MNJqHzhZZYSLgJ4aoCRVWQre-UNBlIL4qJ9_eU/edit](https://docs.google.com/spreadsheets/d/1qCKG0MNJqHzhZZYSLgJ4aoCRVWQre-UNBlIL4qJ9_eU/edit)
+- **Endpoint CSV Público de Vendas (usado no ETL):** `https://docs.google.com/spreadsheets/d/1qCKG0MNJqHzhZZYSLgJ4aoCRVWQre-UNBlIL4qJ9_eU/export?format=csv`
+- **Planilha Oficial de Feedback e Relatos (`feedback-festival-show-da-ilha`):** [https://docs.google.com/spreadsheets/d/1b28m3e2h49k2qA8B-exemplo-feedback-squad/edit](https://docs.google.com/spreadsheets/d/1b28m3e2h49k2qA8B-exemplo-feedback-squad/edit) *(substituir pelo link exato de compartilhamento da planilha de feedback do squad, caso necessário)*
 
-## 2. Ferramenta Usada
+## O que Já Foi Feito (Etapa de ETL e Qualidade de Vendas — Warleyson)
 
-* **Ferramenta principal de análise:** `[Preencher: Python (Pandas, Matplotlib, Seaborn) ou Google Sheets]`
-* **Automação & Classificação:** Make + IA integrada à planilha oficial do squad
+### 1. Coleta e Diagnóstico Preliminar
+- **Coleta via link público no Google Colab:** leitura direta da planilha oficial de vendas (`vendas-festival-show-da-ilha`) via `export?format=csv`, evitando armazenar cópia duplicada da planilha bruta no repositório e garantindo rastreabilidade direta à fonte.
+- **Auditoria dos dados brutos (`df_raw`):** verificação estrutural (`shape`, `head()`, `info()`, `isna().sum()`, `nunique()`, `duplicated().sum()`, `value_counts()` e `describe()`), mapeando `134` registros iniciais com `6` duplicatas exatas e inconsistências de escrita em `setor`, `faixa_horaria`, `valor_vendido` e `estoque_zerado`.
 
----
+### 2. Regras de Transformação Aplicadas
+- **Normalização de cabeçalhos e linhas vazias:** remoção de espaços extras nos nomes das colunas (`str.strip()`) e descarte de linhas integralmente vazias (`dropna(how="all")`).
+- **Padronização de setores (`setor`):** unificação (sem acentos, *case-insensitive* e sem espaços duplicados) para os **4 pontos oficiais** do festival: `Bar Central`, `Bar Lagoa`, `Bar Palco Principal` e `Praça de Alimentação` (corrigindo variações como `Bar Principal`, `bar central` e `Praca de Alimentacao`).
+- **Padronização de faixas horárias (`faixa_horaria`):** extração via expressão regular para o padrão único `HHh - HHh` (`16h - 18h`, `18h - 20h`, `20h - 22h` e `22h - 00h`).
+- **Limpeza de moeda e status:** conversão de `valor_vendido` (de texto formatado em `R$` com vírgula decimal para `float64`), tipagem numérica (`pd.to_numeric`) para `caixas_abertos`, `qtd_vendas` e `transacoes_recusadas`, e padronização de `estoque_zerado` (`Sim` / `Não`).
+- **Deduplicação e exportação:** remoção das **6 linhas duplicadas** (`134` → **`128` registros válidos**), exportação de `dados/vendas_tratada.csv` (`encoding="utf-8-sig"`, `index=False`) e atualização de `requirements.txt` e do notebook `analise.ipynb`.
 
-## 3. Link da Planilha do Squad
+### 3. Provas de Qualidade e Números Validados (`dados/vendas_tratada.csv`)
+- **Simetria dimensional completa:** `2 dias × 4 setores × 4 faixas horárias × 4 intervalos = 128 registros` exatos (`32` por setor e `32` por faixa horária).
+- **Zero nulos e zero duplicatas:** `0` células nulas e `0` linhas duplicadas após o tratamento, com domínios categóricos fechados e prontos para cruzamento (`JOIN`).
+- **Faturamento total tratado:** **`R$ 225.993,47`** (reconciliado integralmente por setor e por faixa horária).
 
-* **Planilha do Squad (cópia modelo):** `[Inserir link aqui — permissão: Qualquer pessoa com o link: Leitor]`
+| Setor | Registros | Faturamento Total |
+| :--- | :---: | :---: |
+| `Bar Central` | 32 | R$ 43.726,36 |
+| `Bar Lagoa` | 32 | R$ 39.048,40 |
+| `Bar Palco Principal` | 32 | R$ 45.763,06 |
+| `Praça de Alimentação` | 32 | R$ 97.455,65 |
 
----
+| Faixa Horária | Registros | Faturamento Total |
+| :--- | :---: | :---: |
+| `16h - 18h` | 32 | R$ 29.467,78 |
+| `18h - 20h` | 32 | R$ 60.887,22 |
+| `20h - 22h` | 32 | R$ 76.324,11 |
+| `22h - 00h` | 32 | R$ 59.314,36 |
 
-## 4. Como Fizemos
+## Como Executar o ETL de Vendas
 
-1. **Contrato de Dados e Preparação da Planilha:** Criamos a planilha compartilhada do squad com as abas `Relatos`, `Vendas`, `Cruzamento` e `Resumo`, alinhando os formatos de entrada (aba `Relatos`) e saída (`A1:E2` na aba `Resumo`) com a trilha de Automação.
-2. **Tratamento das Vendas:** Padronizamos os nomes dos setores de venda (`Bar Central`, `Bar Lagoa`, `Bar Palco Principal` e `Praça de Alimentação`) e das faixas horárias, convertemos os valores monetários em texto (`"R$ 710,78"`) para formato numérico, removemos duplicatas e validamos os totais com os números de conferência da aba `LEIA-ME` (`dados/vendas_tratada.csv`).
-3. **Preparação dos Relatos:** Extraímos `faixa_horaria` a partir de `data_hora` (`dd/mm/aaaa às hh:mm`), validamos os dados com relatos fictícios de teste durante a construção do fluxo e, com os dados oficiais (`dados/relatos.csv`), filtramos os relatos de problema (`Fila`, `Estoque` e `Pagamento`) nos 4 pontos de venda.
-4. **Cruzamento, Variação e Mapas de Calor:** Consolidamos vendas e relatos (somando **14/11** e **15/11**) por local e faixa horária na aba `Cruzamento`, calculamos a variação percentual de vendas em relação à faixa anterior do mesmo local e geramos os mapas de calor com locais nas linhas e faixas horárias nas colunas para identificar o ponto crítico com queda de vendas.
+1. Acesse o [Google Colab](https://colab.research.google.com/), clique na aba **GitHub**, informe `warleyroma/desafio03-festival-ilha-do-som` e abra o notebook `analise.ipynb` (ou clone o repositório localmente e instale as dependências com `pip install -r requirements.txt`).
+2. Execute todas as células do notebook para puxar os dados atualizados do link público da planilha de vendas, rodar o diagnóstico preliminar, aplicar o tratamento e gerar `dados/vendas_tratada.csv`.
 
----
+## Próximos Passos
 
-## 5. Mapas de Calor
-
-![Mapa de vendas](imagens/mapa_vendas.png)
-
-![Mapa de relatos](imagens/mapa_relatos.png)
-
----
-
-## 6. Respostas às 3 Perguntas
-
-1. **Em qual horário e setor houve mais reclamação?**
-   * **Resposta:** `[Preencher local e faixa horária — ex.: XXXXX, entre XXh e XXh]` com `[X]` reclamações registradas.
-2. **Qual foi o principal motivo das reclamações em cada local?**
-   * **Bar Central:** `[Preencher tag principal e contagem — ex.: Fila (X)]`
-   * **Bar Lagoa:** `[Preencher tag principal e contagem — ex.: Estoque (X)]`
-   * **Bar Palco Principal:** `[Preencher tag principal e contagem — ex.: Pagamento (X)]`
-   * **Praça de Alimentação:** `[Preencher tag principal e contagem — ex.: Fila (X)]`
-3. **Onde e quando as reclamações coincidem com a queda nas vendas, ou seja, que problema mais fez o festival perder dinheiro?**
-   * **Resposta:** `[Preencher ponto crítico, motivo principal, quantidade de relatos de problema e variação percentual — ex.: Local X, XXh - XXh, com foco em Tag, Y relatos de problema e variação de -Z% frente à faixa anterior]`.
-
----
-
-## 7. Resumo (Contrato de Saída — Aba `Resumo` / Células `A1:E2`)
-
-| `ponto_critico` | `principal_motivo` | `qtd_relatos_ponto_critico` | `variacao_vendas` | `recomendacoes` |
-| :--- | :--- | :--- | :--- | :--- |
-| `[Local, HHh - HHh]` | `[Fila / Estoque / Pagamento]` | `[Número]` | `[-XX% ou "sem faixa anterior"]` | `1) ... 2) ... 3) ...` |
+1. **Alinhamento de chaves para cruzamento:** utilizar `setor` (`Local`) e `faixa_horaria` (consolidando `14/11/2026` e `15/11/2026`) como chaves principais entre `dados/vendas_tratada.csv` e a base tratada de relatos (`dados/relatos.csv`).
+2. **Processamento dos relatos e tags:** extrair, limpar e consolidar os registros da planilha `feedback-festival-show-da-ilha` (`Autor`, `Data_Hora`, `Estrelas`, `Local`, `Tag`, `Comentario`) gerando `dados/relatos.csv`.
+3. **Cruzamento e análise de gargalos (`vendas × feedback`):** correlacionar quedas de faturamento, `transacoes_recusadas`, `estoque_zerado` e `caixas_abertos` com as reclamações por setor e horário (com atenção especial à `Praça de Alimentação` a partir das `20h`).
+4. **Entregáveis finais e fechamento (prazo: 16/12/2026):** produzir mapas de calor/visualizações consolidadas, preencher a aba `Resumo` da entrega do squad e validar todos os arquivos no repositório GitHub.
 
 ---
 
-## 8. Recomendações para a Diretoria
+## Guia Rápido de Git e GitHub para Iniciantes (Passo a Passo)
 
-1. `[Recomendação 1 — ação operacional focada no ponto crítico e no motivo principal, citando setor e horário]`
-2. `[Recomendação 2 — ação preventiva para picos de demanda, estoque, filas ou meios de pagamento]`
-3. `[Recomendação 3 — medida de monitoramento em tempo real para os próximos eventos do festival]`
+Se você nunca usou Git ou GitHub antes, siga este passo a passo simples para baixar o projeto no seu computador e enviar suas alterações sem risco de perder trabalho.
+
+### Passo 1: Preparação Inicial (só precisa fazer uma vez)
+
+1. **Crie uma conta no GitHub** (se ainda não tiver) em [github.com](https://github.com) e peça ao responsável do repositório para adicionar seu usuário como **Collaborator** (em *Settings > Collaborators*).
+2. **Instale o Git no seu computador:** baixe em [git-scm.com/downloads](https://git-scm.com/downloads) e instale clicando em *Next* até concluir.
+3. **Configure seu nome e e-mail no terminal** (abra o **Git Bash** no Windows ou o **Terminal** no Mac/Linux) e digite:
+   ```bash
+   git config --global user.name "Seu Nome"
+   git config --global user.email "seu-email-cadastrado-no-github@exemplo.com"
+   ```
+
+### Passo 2: Como Clonar (Baixar) o Repositório pela Primeira Vez
+
+Clonar significa criar uma cópia completa do projeto do GitHub dentro do seu computador:
+
+1. Abra o **Git Bash** (ou Terminal) e vá até a pasta onde você quer salvar o projeto (por exemplo, `Documentos` ou `Desktop`):
+   ```bash
+   cd Desktop
+   ```
+2. Baixe o repositório usando o comando `git clone`:
+   ```bash
+   git clone https://github.com/warleyroma/desafio03-festival-ilha-do-som.git
+   ```
+3. Entre na pasta do projeto que acabou de ser criada:
+   ```bash
+   cd desafio03-festival-ilha-do-som
+   ```
+4. Pronto! Agora você já tem todos os arquivos do squad (`README.md`, `analise.ipynb`, `requirements.txt` e `dados/vendas_tratada.csv`) no seu computador.
+
+### Passo 3: Antes de Começar a Trabalhar (Sempre Atualize Primeiro!)
+
+Toda vez que você for abrir o projeto em um novo dia para trabalhar, baixe as novidades que os outros colegas enviaram para evitar conflitos:
+
+```bash
+git pull origin main
+```
+
+### Passo 4: Como Salvar e Enviar Suas Alterações para o GitHub
+
+Depois de criar ou editar seus arquivos (por exemplo, seu notebook de análise ou `dados/relatos.csv`), siga esta sequência de **3 comandos** dentro da pasta `desafio03-festival-ilha-do-som`:
+
+1. **Conferir o que foi alterado ou criado:**
+   ```bash
+   git status
+   ```
+   *(Os arquivos novos ou modificados aparecerão em vermelho.)*
+
+2. **Adicionar os arquivos que você quer enviar:**
+   ```bash
+   git add .
+   ```
+   *(Ou adicione um arquivo específico, ex.: `git add dados/relatos.csv`)*
+
+3. **Criar um "ponto de salvamento" (commit) explicando o que você fez:**
+   ```bash
+   git commit -m "feat: adiciona processamento de relatos e cruzamento inicial"
+   ```
+
+4. **Enviar para o GitHub (push):**
+   ```bash
+   git push origin main
+   ```
+   *(Na primeira vez, o Git abrirá uma janela do navegador pedindo para você fazer login no GitHub e autorizar o envio.)*
+
+### Alternativa Sem Terminal (Direto pelo Navegador ou Google Colab)
+- **Se você usa apenas o Google Colab:** abra o notebook no Colab, execute suas análises, baixe os arquivos gerados (**Arquivos > Fazer download**) e suba na página do repositório no GitHub clicando em **Add file > Upload files**.
+- **Dica de ouro:** evite editar exatamente o mesmo arquivo ao mesmo tempo que outro colega; prefira criar seu próprio notebook (ex.: `analise_relatos_elcio.ipynb`, `cruzamento_rafael.ipynb`) dentro do repositório para nunca haver conflito de código.
