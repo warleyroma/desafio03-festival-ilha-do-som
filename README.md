@@ -2,38 +2,53 @@
 
 Repositório da equipe para o desafio de análise de dados e automação do **Festival Ilha do Som** (dias **14/11/2026** e **15/11/2026**).
 
-## Squad e Frentes de Trabalho
+# Equipe Preditiva Team
+- ELCIO DA SILVA PEREIRA JÚNIOR -> Trilha Ciência de Dados
+- ISRAEL MONTEIRO ARAÚJO -> Trilha Ciência de Dados
+- LIEDSON PEREIRA BRANDÃO -> Trilha Ciência de Dados
+- RAFAEL HENRIQUE GOMES SILVA -> Trilha Ciência de Dados
+- WARLEYSON COSTA ROMA -> Trilha Ciência de Dados
+- DAVI RAMOS DE ALCÂNTARA -> Automação com AI
 
-* **Warleyson** — Ciência de Dados (ETL da base de vendas, auditoria de qualidade, padronização, validação de métricas e geração de `dados/vendas_tratada.csv`)
-* **Elcio, Israel, Liedson e Rafael** — Ciência de Dados (análise exploratória de negócio, processamento de relatos/feedback, cruzamento `vendas × feedback`, mapas de calor e consolidação de insights)
-* **Davi** — Automação IA (fluxo de coleta/classificação de relatos e integração com a planilha do squad)
+## Modelo de Entrega Final do Desafio
+### 1. Estrutura Esperada de Arquivos no Repositório
 
-### Quadro de Responsabilidades e Status da Equipe
+```text
+desafio03-festival-ilha-do-som/
+├── dados/
+│   ├── vendas_tratada.csv                   # Base de vendas limpa e validada (128 registros) [✅]
+│   ├── cruzamento.csv                       # Adiciona cruzamento vendas x relatos e diagnostico do ponto critico [✅]
+│   └── relatos.csv                          # Base consolidada de feedback e tags tratadas [✅]
+├── imagens/
+│   ├── evolucao_vendas.png
+│   ├── faturamento_faixa_horaria.png   
+│   ├── mapa_relatos.png 
+│   └── mapa_vendas.png      
+├── analise/
+│  ├── planilhas_squad.csv                   # planilha com abas Vendas, Relatos, Cruzamento e Resumo e os mapas de calor [✅]
+│  ├── analise.ipynb                         # Notebook principal de ETL e diagnóstico de vendas [✅]
+│  ├── cruzamento_israel.ipynb               # Adiciona cruzamento vendas x relatos e diagnostico do ponto critico [✅]
+│  ├── analise_realatos_elcio.csv            # adiciona analise de relatos [✅]
+│  ├── mapa_calor_liedson.ipynb.ipynb.csv    # adiciona mapas de calor e analise exploratoria [✅]
+│  └── requirements.txt                      # Dependências Python do projeto [✅]
+└── README.md                                # Documentação geral, status do squad e guia de execução [✅]
+```
 
-| Integrante | Trilha | Tarefa / Frente de Atuação | Entregável Principal | Status |
-| :--- | :--- | :--- | :--- | :---: |
-| **Warleyson** | Ciência de Dados | Coleta via link público, diagnóstico preliminar, limpeza, padronização e validação da base de vendas | `analise.ipynb` + `dados/vendas_tratada.csv` | ✅ Concluído |
-| **Elcio** | Ciência de Dados | Análise exploratória e processamento/padronização da base de relatos (`feedback-festival-show-da-ilha`) | `dados/relatos.csv` + notebook de análise | ⏳ Em andamento |
-| **Israel** | Ciência de Dados | Cruzamento `vendas × feedback` por setor e faixa horária e investigação de gargalos operacionais | Notebook de cruzamento e diagnóstico | ⏳ Em andamento |
-| **Liedson** | Ciência de Dados | Construção de mapas de calor, indicadores visuais e apoio na identificação de padrões críticos | Gráficos e mapas de calor consolidados | ⏳ Em andamento |
-| **Rafael** | Ciência de Dados | Consolidação executiva de insights, recomendações acionáveis e preenchimento da aba `Resumo` | Aba `Resumo` + síntese final do squad | ⏳ Em andamento |
-| **Davi** | Automação IA | Estruturação do fluxo de automação para coleta/classificação de relatos e integração com a planilha | Fluxo de automação IA documentado | ⏳ Em andamento |
+### 2. Componentes Obrigatórios da Entrega
 
-## Links Oficiais do Projeto
+* **Bases Tratadas (`dados/`):** arquivos CSV limpos, sem duplicatas, com chaves padronizadas (`setor` / `Local` e `faixa_horaria`) prontas para cruzamento.
+* **Notebooks Reproduzíveis (`.ipynb`):** códigos comentados, com saídas visíveis e executáveis no Google Colab sem dependência de caminhos locais privados.
+* **Planilha Consolidada:** aba `Resumo` preenchida com os principais indicadores quantitativos, cruzamento `vendas × feedback`, diagnóstico dos gargalos críticos e recomendações práticas para a próxima edição do festival.
+* **Automação IA:** fluxo funcional demonstrando a ingestão/classificação dos relatos dos participantes.
 
-* **Repositório GitHub:** <https://github.com/warleyroma/desafio03-festival-ilha-do-som>
-* **Planilha Oficial de Vendas (`vendas-festival-show-da-ilha`):** <https://docs.google.com/spreadsheets/d/1qCKG0MNJqHzhZZYSLgJ4aoCRVWQre-UNBlIL4qJ9_eU/edit>
-* **Endpoint CSV Público de Vendas (usado no ETL):** `https://docs.google.com/spreadsheets/d/1qCKG0MNJqHzhZZYSLgJ4aoCRVWQre-UNBlIL4qJ9_eU/export?format=csv`
-* **Planilha Oficial de Feedback e Relatos (`feedback-festival-show-da-ilha`):** <https://docs.google.com/spreadsheets/d/1b28m3e2h49k2qA8B-exemplo-feedback-squad/edit> *(substituir pelo link exato de compartilhamento da planilha de feedback do squad, caso necessário)*
+# 1. Etapa de ETL e Qualidade de Vendas - Warleyson
 
-## O que Já Foi Feito (Etapa de ETL e Qualidade de Vendas — Warleyson)
-
-### 1. Coleta e Diagnóstico Preliminar
+### 1.1 Coleta e Diagnóstico Preliminar
 
 * **Coleta via link público no Google Colab:** leitura direta da planilha oficial de vendas (`vendas-festival-show-da-ilha`) via `export?format=csv`, evitando armazenar cópia duplicada da planilha bruta no repositório e garantindo rastreabilidade direta à fonte.
 * **Auditoria dos dados brutos (`df_raw`):** verificação estrutural (`shape`, `head()`, `info()`, `isna().sum()`, `nunique()`, `duplicated().sum()`, `value_counts()` e `describe()`), mapeando `134` registros iniciais com `6` duplicatas exatas e inconsistências de escrita em `setor`, `faixa_horaria`, `valor_vendido` e `estoque_zerado`.
 
-### 2. Regras de Transformação Aplicadas
+### 1.2 Regras de Transformação Aplicadas
 
 * **Normalização de cabeçalhos e linhas vazias:** remoção de espaços extras nos nomes das colunas (`str.strip()`) e descarte de linhas integralmente vazias (`dropna(how="all")`).
 * **Padronização de setores (`setor`):** unificação (sem acentos, *case-insensitive* e sem espaços duplicados) para os **4 pontos oficiais** do festival: `Bar Central`, `Bar Lagoa`, `Bar Palco Principal` e `Praça de Alimentação` (corrigindo variações como `Bar Principal`, `bar central` e `Praca de Alimentacao`).
@@ -41,7 +56,7 @@ Repositório da equipe para o desafio de análise de dados e automação do **Fe
 * **Limpeza de moeda e status:** conversão de `valor_vendido` (de texto formatado em `R$` com vírgula decimal para `float64`), tipagem numérica (`pd.to_numeric`) para `caixas_abertos`, `qtd_vendas` e `transacoes_recusadas`, e padronização de `estoque_zerado` (`Sim` / `Não`).
 * **Deduplicação e exportação:** remoção das **6 linhas duplicadas** (`134` → **`128` registros válidos**), exportação de `dados/vendas_tratada.csv` (`encoding="utf-8-sig"`, `index=False`) e atualização de `requirements.txt` e do notebook `analise.ipynb`.
 
-### 3. Provas de Qualidade e Números Validados (`dados/vendas_tratada.csv`)
+### 1.3 Provas de Qualidade e Números Validados (`dados/vendas_tratada.csv`)
 
 * **Simetria dimensional completa:** `2 dias × 4 setores × 4 faixas horárias × 4 intervalos = 128 registros` exatos (`32` por setor e `32` por faixa horária).
 * **Zero nulos e zero duplicatas:** `0` células nulas e `0` linhas duplicadas após o tratamento, com domínios categóricos fechados e prontos para cruzamento (`JOIN`).
@@ -61,125 +76,109 @@ Repositório da equipe para o desafio de análise de dados e automação do **Fe
 | `20h - 22h` | 32 | R\$ 76.324,11 |
 | `22h - 00h` | 32 | R\$ 59.314,36 |
 
-## Como Executar o ETL de Vendas
+### Como Executar o ETL de Vendas
 
 1. Acesse o [Google Colab](https://colab.research.google.com/), clique na aba **GitHub**, informe `warleyroma/desafio03-festival-ilha-do-som` e abra o notebook `analise.ipynb` (ou clone o repositório localmente e instale as dependências com `pip install -r requirements.txt`).
 2. Execute todas as células do notebook para puxar os dados atualizados do link público da planilha de vendas, rodar o diagnóstico preliminar, aplicar o tratamento e gerar `dados/vendas_tratada.csv`.
 
-## Modelo de Entrega Final do Desafio
+# 2. Análise Exploratória e Processamento da base de relatos - Elcio
+## 2.1 Coleta e Padronização (dados/relatos.csv)
+- *Origem dos dados:* base de relatos do festival (49 registros válidos, sem nulos e sem duplicatas), abrangendo os dias 14/11/2026 e 15/11/2026.
+- *Extração de horário e faixa:* extração da hora a partir de data_hora para o padrão HHh - HHh (16h - 18h, 18h - 20h, 20h - 22h e 22h - 00h).
+- *Padronização de setores e tags:* organização nos setores do festival (Bar Central, Bar Lagoa, Bar Palco Principal e Praça de Alimentação) e identificação dos *39 relatos de problema* (Fila: 14, Pagamento: 13, Estoque: 12), separando Elogio (8) e Outro (2).
 
-Para manter a organização do repositório e atender aos critérios de avaliação até **16/12/2026**, a entrega do squad seguirá esta estrutura padrão:
+## 2.2 Distribuição dos Relatos de Problema (Total: 39)
 
-### 1. Estrutura Esperada de Arquivos no Repositório
+| Setor | 18h - 20h | 20h - 22h | 22h - 00h | Total |
+| :--- | :---: | :---: | :---: | :---: |
+| Bar Central | 4 | 3 | 5 | *12* |
+| Bar Lagoa | 2 | 4 | 1 | *7* |
+| Bar Palco Principal | 1 | 5 | 3 | *9* |
+| Praça de Alimentação | 0 | *10* | 1 | *11* |
+| *Total geral* | *7* | *22* | *10* | *39* |
 
-```text
-desafio03-festival-ilha-do-som/
-├── dados/
-│   ├── vendas_tratada.csv        # Base de vendas limpa e validada (128 registros) [✅]
-│   └── relatos.csv               # Base consolidada de feedback e tags tratadas [⏳]
-├── analise.ipynb                 # Notebook principal de ETL e diagnóstico de vendas [✅]
-├── requirements.txt              # Dependências Python do projeto [✅]
-└── README.md                     # Documentação geral, status do squad e guia de execução [✅]
-```
+## 2.3 Principais Achados
+* *Maior volume no pico:* a faixa 20h - 22h concentra *22 dos 39 relatos de problema* (56,4%).
+* *Ponto crítico (Praça de Alimentação, 20h - 22h):* maior concentração isolada (*10 relatos de problema, nota média **1,6), sendo 4 de Estoque, 3 de Fila e 3 de Pagamento, acompanhada por queda de *-18,53%** nas vendas em relação à faixa anterior (18h - 20h).
 
-*(Notebooks complementares de análise exploratória, cruzamento e mapas de calor podem ser adicionados na raiz ou em uma pasta `notebooks/` com nomes identificáveis por frente/autor.)*
 
-### 2. Componentes Obrigatórios da Entrega
+# 3. Cruzamento Vendas × Relatos e Ponto Crítico - Israel
+## 3.1 Análise Preliminar
+Seguindo o roteiro oficial do desafio e integrando-se à base tratada `dados/vendas_tratada.csv`:
 
-* **Bases Tratadas (`dados/`):** arquivos CSV limpos, sem duplicatas, com chaves padronizadas (`setor` / `Local` e `faixa_horaria`) prontas para cruzamento.
-* **Notebooks Reproduzíveis (`.ipynb`):** códigos comentados, com saídas visíveis e executáveis no Google Colab sem dependência de caminhos locais privados.
-* **Planilha Consolidada (`Resumo`):** aba `Resumo` preenchida com os principais indicadores quantitativos, cruzamento `vendas × feedback`, diagnóstico dos gargalos críticos e recomendações práticas para a próxima edição do festival.
-* **Automação IA:** fluxo funcional demonstrando a ingestão/classificação dos relatos dos participantes.
+1. Carregamento e conferência das bases `dados/vendas_tratada.csv` e `dados/relatos.csv`.
+2. Preparação dos relatos (`data_hora` → `hora` → `faixa_horaria`, padronização de local → setor e filtro de relatos de problema: Fila, Estoque e Pagamento).
+3. Agregação separada (somando 14/11 e 15/11) e cruzamento (`LEFT JOIN`) por setor e `faixa_horaria`, gerando as `16` combinações (`4 setores × 4 faixas`).
+4. Cálculo da variação percentual de vendas em relação à faixa imediatamente anterior dentro do mesmo setor.
+5. Aplicação do roteiro em 6 passos para identificar **ponto_critico, principal_motivo, qtd_relatos_ponto_critico e variacao_vendas**.
+6. Validação operacional na base de vendas (`estoque_zerado`, `transacoes_recusadas`, `caixas_abertos`) e exportação de `dados/cruzamento.csv` para os mapas de calor e preenchimento da aba Resumo.
 
-## Próximos Passos
+## 3.2 Conclusão Técnica
+1. **Ponto crítico confirmado**: Praça de Alimentação, 20h - 22h.
+   - Concentra o maior volume de reclamações de todo o festival (10 relatos de problema, nota média 1,6 estrelas).
+   - Apresenta queda expressiva de -18,53% nas vendas (R$ 33.803,26 em 18h - 20h → R$ 27.538,66 em 20h - 22h, uma perda de R$ 6.264,60 exatamente no horário de pico do show principal).
+2. **Causa raiz principal (principal_motivo = Estoque)**:
+   - Entre os **10 relatos críticos**, Estoque lidera com 4 ocorrências (seguido por 3 de Fila e 3 de Pagamento).
+   - A base de vendas confirma integralmente o relato do público: `estoque_zerado` = Sim em 8 de 8 intervalos (100%) entre 20h e 22h nos dois dias, agravado por 58 transações recusadas (picos de 26 às 21:00 de 14/11 e 25 às 21:00 de 15/11, derrubando a receita para R$ 788,56 e R$ 1.275,86 nesses horários) e redução de `caixas_abertos` de 6 para 4 em metade dos intervalos.
 
-1. **Alinhamento de chaves para cruzamento:** utilizar `setor` (`Local`) e `faixa_horaria` (consolidando `14/11/2026` e `15/11/2026`) como chaves principais entre `dados/vendas_tratada.csv` e a base tratada de relatos (`dados/relatos.csv`).
-2. **Processamento dos relatos e tags:** extrair, limpar e consolidar os registros da planilha `feedback-festival-show-da-ilha` (`Autor`, `Data_Hora`, `Estrelas`, `Local`, `Tag`, `Comentario`) gerando `dados/relatos.csv`.
-3. **Cruzamento e análise de gargalos (`vendas × feedback`):** correlacionar quedas de faturamento, `transacoes_recusadas`, `estoque_zerado` e `caixas_abertos` com as reclamações por setor e horário (com atenção especial à `Praça de Alimentação` a partir das `20h`).
-4. **Entregáveis finais e fechamento (prazo: 16/12/2026):** produzir mapas de calor/visualizações consolidadas, preencher a aba `Resumo` da entrega do squad e validar todos os arquivos no repositório GitHub.
+# 4. Análise Exploratória das Vendas, Mapa de Calor e Gráficos - Liedson
 
-## Guia Rápido de Git e GitHub para Iniciantes (Passo a Passo)
+<img src="imagens/imagens/mapa_relatos.png" alt="banner" width="900">
+<img src="imagens/imagens/mapa_vendas.png" alt="banner" width="900">
 
-Se você nunca usou Git ou GitHub antes, siga este passo a passo simples para baixar o projeto no seu computador e enviar suas alterações sem risco de perder trabalho.
 
-### Passo 1: Preparação Inicial (só precisa fazer uma vez)
+# 5. Construção da Planilha Squad - Rafael
+## 5.1 Como foi feito
+- A hora de cada relato foi extraída de data_hora e agrupada em quatro faixas: `16h–18h`, `18h–20h`, `20h–22h` e `22h–00h` (a mesma faixa usada em Vendas).
+- Os relatos foram separados em problema (**Fila, Estoque, Pagamento**) e não problema (**Elogio, Outro**).
+- A aba Cruzamento soma vendas e recusas, conta relatos e calcula a nota média e a variação de vendas em relação à faixa anterior, por setor e faixa horária.
 
-1. **Crie uma conta no GitHub** (se ainda não tiver) em [github.com](https://github.com) e peça ao responsável do repositório para adicionar seu usuário como **Collaborator** (em *Settings > Collaborators*).
-2. **Instale o Git no seu computador:** baixe em [git-scm.com/downloads](https://git-scm.com/downloads) e instale clicando em *Next* até concluir.
-3. **Configure seu nome e e-mail no terminal** (abra o **Git Bash** no Windows ou o **Terminal** no Mac/Linux) e digite:
+## 5.2 Ponto crítico
+- É a combinação com mais reclamações: `10` dos 39 relatos de problema, com motivos misturados (**Estoque, Pagamento e Fila**).
+- É o único setor cujas vendas caem nessa faixa: de R$ 33.803 (`18h–20h`) para R$ 27.539, uma **queda de 18,5%**. Os três bares vendem mais no mesmo horário.
+- O estoque ficou zerado em todos os 8 registros dessa faixa, e a praça teve 58 transações recusadas, a maior marca entre os setores.
+- Isso pesa porque a praça é a maior fonte de receita: R$ 97,5 mil dos R$ 226 mil vendidos (43%).
 
-   ```bash
-   git config --global user.name "Seu Nome"
-   git config --global user.email "seu-email-cadastrado-no-github@exemplo.com"
-   ```
+## 5.3 Recomendações
+- Reforçar o estoque, principalmente de comida na praça e de bebida, gelo e copos nos bares, antes das 20h.
+- Garantir pagamento redundante (mais de um provedor, Pix e cartão em todos os caixas, plano B offline) para o pico das 20h–22h.
+- Manter todos os caixas abertos nos horários de pico e separar a compra da retirada para evitar a fila dupla.
+- Melhorar a sinalização dos bares e treinar os atendentes.
+- Resolver rápido os casos de cobrança duplicada e de Pix não confirmado.
 
-### Passo 2: Como Clonar (Baixar) o Repositório pela Primeira Vez
+# 6. Automação de Relatos e Integração com a Planilha - Davi
+Minha contribuição no desafio foi desenvolver a parte de *Automação e Inteligência Artificial*, conectando a coleta e o tratamento de relatos do público aos dados consolidados pela equipe. A proposta foi organizar o fluxo em etapas claras, para que os feedbacks fossem estruturados na planilha e os insights da análise pudessem ser apresentados à diretoria em um resumo executivo por e-mail.
 
-Clonar significa criar uma cópia completa do projeto do GitHub dentro do seu computador:
+## 6.1 Arquitetura da solução
 
-1. Abra o **Git Bash** (ou Terminal) e vá até a pasta onde você quer salvar o projeto (por exemplo, `Documentos` ou `Desktop`):
+A automação foi organizada em dois cenários no `Make.com`.
 
-   ```bash
-   cd Desktop
-   ```
+1. No *cenário de coleta de feedbacks*, o fluxo acessa a página de relatos do festival por uma requisição HTTP. O conteúdo obtido é processado para separar os campos relevantes de cada comentário, como identificador, autor, data e hora, nota, local, categoria e texto do relato. Em seguida, o Gemini analisa os comentários e atribui uma classificação, mantendo o relato original disponível para consulta. Os registros são enviados à planilha compartilhada do projeto, na aba “Relatos”, seguindo uma estrutura de colunas definida para facilitar a leitura e o cruzamento com os dados de vendas.
 
-2. Baixe o repositório usando o comando `git clone`:
+2. No *cenário de resumo executivo*, o Make consulta o arquivo resumo.csv publicado no repositório do GitHub pela equipe de Dados. Esse arquivo serve como fonte para o resumo: assim, a IA não precisa inferir os resultados diretamente dos dados brutos de vendas nem dos relatos individuais. O Gemini recebe o conteúdo consolidado e produz um resumo em HTML, organizado para leitura em e-mail. Por fim, o módulo Gmail está configurado para enviar a mensagem ao destinatário de teste, permitindo revisar o conteúdo antes do envio à diretoria.
 
-   ```bash
-   git clone https://github.com/warleyroma/desafio03-festival-ilha-do-som.git
-   ```
+## 6.2 Decisões de arquitetura
 
-3. Entre na pasta do projeto que acabou de ser criada:
+A separação em dois cenários foi escolhida para reduzir o acoplamento entre as etapas. A coleta de relatos pode ser executada e revisada sem depender do envio do resumo executivo; da mesma forma, o resumo pode ser atualizado quando a equipe de Dados publicar uma nova análise no repositório.
 
-   ```bash
-   cd desafio03-festival-ilha-do-som
-   ```
+O prompt do Gemini foi definido para produzir uma saída padronizada em HTML e usar somente as informações recebidas. Ele orienta a IA a apresentar uma síntese, avaliar filas, falta de estoque e falhas de pagamento separadamente, destacar evidências numéricas, propor recomendações vinculadas aos dados e explicitar limitações quando não houver evidências suficientes. Essa decisão ajuda a reduzir conclusões inventadas e a manter os resumos consistentes entre execuções.
 
-4. Pronto! Agora você já tem todos os arquivos do squad (`README.md`, `analise.ipynb`, `requirements.txt` e `dados/vendas_tratada.csv`) no seu computador.
+A planilha compartilhada foi usada como destino estruturado dos relatos. A aba foi configurada como “Relatos”, sem dois-pontos no nome, e as colunas foram organizadas para que o Make pudesse mapear cada campo de forma previsível. Durante a configuração, também foi necessário corrigir a forma de selecionar a planilha no Make: o identificador deve ser informado como ID da planilha, sem ser tratado como caminho do Drive.
 
-### Passo 3: Antes de Começar a Trabalhar (Sempre Atualize Primeiro!)
+## 6.3 Ferramentas utilizadas
 
-Toda vez que você for abrir o projeto em um novo dia para trabalhar, baixe as novidades que os outros colegas enviaram para evitar conflitos:
+- *Make.com:* orquestra os cenários, realiza as requisições HTTP, conecta os serviços e controla o fluxo entre coleta, classificação, planilha e envio de e-mail.
+- *Gemini:* classifica os relatos do público e redige o resumo executivo em HTML a partir da análise consolidada.
+- *Google Sheets:* armazena os relatos estruturados e permite o compartilhamento e a consulta pela equipe.
+- *GitHub:* disponibiliza o arquivo `resumo.csv` produzido pela equipe de Dados para alimentar o cenário executivo.
+- *Gmail:* envia o resumo executivo por e-mail. A conexão foi autorizada no Make; antes do envio final, o conteúdo do corpo precisa estar mapeado para o resultado do Gemini, identificado como *2. Result*, e ser revisado.
 
-```bash
-git pull origin main
-```
+## Resultado e cuidados de execução
 
-### Passo 4: Como Salvar e Enviar Suas Alterações para o GitHub
+A solução conecta a coleta dos feedbacks à planilha do projeto e prepara um fluxo para transformar a análise da equipe em um e-mail executivo. Os dados de vendas tratados pela equipe foram reportados como *128 registros válidos, totalizando R$ 225.993,47*. Esses números entram no contexto do desafio, mas as causas do prejuízo — filas, falta de estoque ou falhas de pagamento — devem ser apresentadas como conclusões somente quando estiverem sustentadas pela análise consolidada.
 
-Depois de criar ou editar seus arquivos (por exemplo, seu notebook de análise ou `dados/relatos.csv`), siga esta sequência de **3 comandos** dentro da pasta `desafio03-festival-ilha-do-som`:
+Para evitar duplicidade, a coleta inicial deve ser executada uma única vez quando a fonte contiver os mesmos relatos fixos. O cenário executivo deve ser testado primeiro com o endereço de teste, conferindo se o conteúdo recebido contém o HTML gerado pelo Gemini, e só depois direcionado à diretoria. Assim, a automação mantém uma trilha clara entre os dados de origem, a análise da equipe e a comunicação final.
 
-1. **Conferir o que foi alterado ou criado:**
 
-   ```bash
-   git status
-   ```
 
-   *(Os arquivos novos ou modificados aparecerão em vermelho.)*
 
-2. **Adicionar os arquivos que você quer enviar:**
-
-   ```bash
-   git add .
-   ```
-
-   *(Ou adicione um arquivo específico, ex.: `git add dados/relatos.csv`)*
-
-3. **Criar um "ponto de salvamento" (commit) explicando o que você fez:**
-
-   ```bash
-   git commit -m "feat: adiciona processamento de relatos e cruzamento inicial"
-   ```
-
-4. **Enviar para o GitHub (push):**
-
-   ```bash
-   git push origin main
-   ```
-
-   *(Na primeira vez, o Git abrirá uma janela do navegador pedindo para você fazer login no GitHub e autorizar o envio.)*
-
-### Alternativa Sem Terminal (Direto pelo Navegador ou Google Colab)
-
-* **Se você usa apenas o Google Colab:** abra o notebook no Colab, execute suas análises, baixe os arquivos gerados (**Arquivos > Fazer download**) e suba na página do repositório no GitHub clicando em **Add file > Upload files**.
-* **Dica de ouro:** evite editar exatamente o mesmo arquivo ao mesmo tempo que outro colega; prefira criar seu próprio notebook (ex.: `analise_relatos_elcio.ipynb`, `cruzamento_rafael.ipynb`) dentro do repositório para nunca haver conflito de código.
